@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { connectDB } from "./config/db";
 import { errorHandler, notFound } from "./middlewares/errorHandler";
+import assetRoutes from "./routes/assetRoutes";
 import authRoutes from "./routes/authRoutes";
 
 dotenv.config({ quiet: true });
@@ -23,6 +24,7 @@ app.use("/api", async (req, res, next) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/assets", assetRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
