@@ -4,13 +4,6 @@ API REST del catálogo de modelos 3D. Trabajo final de Metodologías y Desarroll
 
 Hecha con Node, Express, TypeScript, MongoDB (Mongoose), Joi y JWT.
 
-## Cómo correrlo
-
-1. `npm install`
-2. Copiar `.env.example` como `.env` y completar los valores
-3. `npm run seed` para cargar datos de prueba (opcional)
-4. `npm run dev`
-
 ## Rutas
 
 | Método | Ruta | Sesión | Qué hace |
