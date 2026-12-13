@@ -17,7 +17,7 @@ export const register = async (req: Request, res: Response) => {
 
   res.status(201).json({
     token: createToken(user.id),
-    user: { id: user.id, username: user.username, email: user.email },
+    user: { id: user.id, username: user.username, email: user.email, role: user.role },
   });
 };
 
@@ -35,6 +35,6 @@ export const login = async (req: Request, res: Response) => {
 
   res.json({
     token: createToken(user.id),
-    user: { id: user.id, username: user.username, email: user.email },
+    user: { id: user.id, username: user.username, email: user.email, role: user.role },
   });
 };

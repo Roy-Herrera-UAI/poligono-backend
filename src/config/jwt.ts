@@ -11,5 +11,5 @@ export const createToken = (userId: string) => {
 };
 
 export const verifyToken = (token: string) => {
-  return jwt.verify(token, getSecret());
+  return jwt.verify(token, getSecret()) as { id: string };
 };

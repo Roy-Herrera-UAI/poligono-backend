@@ -6,7 +6,7 @@ import {
   getAllAssets,
   updateAsset,
 } from "../controllers/assetController";
-import { authMiddleware } from "../middlewares/authMiddleware";
+import { authMiddleware, requireAdmin } from "../middlewares/authMiddleware";
 import { validate } from "../middlewares/validate";
 import { validateId } from "../middlewares/validateId";
 import { assetSchema, statusSchema } from "../validations/assetValidation";
@@ -15,8 +15,8 @@ const router = express.Router();
 
 router.get("/", getActiveAssets);
 
-// Todo lo que sigue necesita sesión iniciada
-router.use(authMiddleware);
+// Todo lo que sigue necesita sesión iniciada y rol admin
+router.use(authMiddleware, requireAdmin);
 
 router.get("/all", getAllAssets);
 router.post("/", validate(assetSchema), createAsset);

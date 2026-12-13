@@ -11,6 +11,8 @@ const assetSchema = new mongoose.Schema(
     polygons: { type: Number, required: true, min: 1 },
     // Baja lógica: si es false no aparece en la página pública
     active: { type: Boolean, default: true },
+    // Quién lo creó. No es obligatorio porque los modelos anteriores no lo tienen
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }
 );

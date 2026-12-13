@@ -7,14 +7,15 @@ export const getActiveAssets = async (req: Request, res: Response) => {
   res.json(assets);
 };
 
-// Privada: todos, incluso los dados de baja
+// Solo admin: todos, incluso los dados de baja
 export const getAllAssets = async (req: Request, res: Response) => {
   const assets = await Asset.find().sort({ createdAt: -1 });
   res.json(assets);
 };
 
 export const createAsset = async (req: Request, res: Response) => {
-  const asset = await Asset.create(req.body);
+  // El dueño sale de la sesión, nunca del body
+  const asset = await Asset.create({ ...req.body, owner: req.user?.id });
   res.status(201).json(asset);
 };
 

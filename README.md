@@ -6,15 +6,25 @@ Hecha con Node, Express, TypeScript, MongoDB (Mongoose), Joi y JWT.
 
 ## Rutas
 
-| Método | Ruta | Sesión | Qué hace |
+| Método | Ruta | Acceso | Qué hace |
 |---|---|---|---|
-| POST | `/api/auth/register` | No | Registra un usuario |
-| POST | `/api/auth/login` | No | Inicia sesión y devuelve el token |
-| GET | `/api/assets` | No | Lista los modelos activos |
-| GET | `/api/assets/all` | Sí | Lista todos los modelos |
-| POST | `/api/assets` | Sí | Crea un modelo |
-| PUT | `/api/assets/:id` | Sí | Modifica un modelo |
-| PATCH | `/api/assets/:id/status` | Sí | Baja lógica o reactivación |
-| DELETE | `/api/assets/:id` | Sí | Baja física |
+| POST | `/api/auth/register` | Público | Registra un usuario |
+| POST | `/api/auth/login` | Público | Inicia sesión y devuelve el token |
+| GET | `/api/assets` | Público | Lista los modelos activos |
+| GET | `/api/assets/all` | Admin | Lista todos los modelos |
+| POST | `/api/assets` | Admin | Crea un modelo |
+| PUT | `/api/assets/:id` | Admin | Modifica un modelo |
+| PATCH | `/api/assets/:id/status` | Admin | Baja lógica o reactivación |
+| DELETE | `/api/assets/:id` | Admin | Baja física |
 
-Las rutas con sesión necesitan el header `Authorization: Bearer <token>`.
+Las rutas de admin necesitan el header `Authorization: Bearer <token>` de un usuario con rol `admin`.
+
+## Roles
+
+Los usuarios se registran con rol `user`. Para convertir a uno en admin:
+
+```
+npm run make-admin -- <usuario>
+```
+
+Cada modelo guarda en `owner` el usuario que lo creó. Por ahora solo queda registrado, no cambia los permisos.
