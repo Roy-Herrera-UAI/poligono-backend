@@ -4,12 +4,13 @@ import {
   deleteAsset,
   getActiveAssets,
   getAllAssets,
+  getUploadUrl,
   updateAsset,
 } from "../controllers/assetController";
 import { authMiddleware, requireAdmin } from "../middlewares/authMiddleware";
 import { validate } from "../middlewares/validate";
 import { validateId } from "../middlewares/validateId";
-import { assetSchema, statusSchema } from "../validations/assetValidation";
+import { assetSchema, statusSchema, uploadSchema } from "../validations/assetValidation";
 
 const router = express.Router();
 
@@ -19,6 +20,7 @@ router.get("/", getActiveAssets);
 router.use(authMiddleware, requireAdmin);
 
 router.get("/all", getAllAssets);
+router.post("/upload-url", validate(uploadSchema), getUploadUrl);
 router.post("/", validate(assetSchema), createAsset);
 router.put("/:id", validateId, validate(assetSchema), updateAsset);
 router.patch("/:id/status", validateId, validate(statusSchema), updateAsset);

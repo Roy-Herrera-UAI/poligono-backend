@@ -7,7 +7,9 @@ const assetSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     description: { type: String, required: true, trim: true },
     category: { type: String, required: true, enum: CATEGORIES },
-    imageUrl: { type: String, required: true },
+    imageUrl: { type: String, default: "" },
+    // Archivo .fbx o .glb. No es obligatorio acá porque los modelos viejos no lo tienen
+    modelUrl: { type: String },
     polygons: { type: Number, required: true, min: 1 },
     // Baja lógica: si es false no aparece en la página pública
     active: { type: Boolean, default: true },
