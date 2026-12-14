@@ -10,6 +10,8 @@ const assetSchema = new mongoose.Schema(
     imageUrl: { type: String, default: "" },
     // Archivo .fbx o .glb. No es obligatorio acá porque los modelos viejos no lo tienen
     modelUrl: { type: String },
+    // Captura del modelo, se muestra cuando no hay imagen
+    previewUrl: { type: String, default: "" },
     polygons: { type: Number, required: true, min: 1 },
     // Baja lógica: si es false no aparece en la página pública
     active: { type: Boolean, default: true },

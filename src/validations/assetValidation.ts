@@ -32,6 +32,10 @@ export const assetSchema = Joi.object({
       "any.required": "El archivo del modelo es obligatorio",
       "string.pattern.base": "El archivo del modelo no es válido",
     }),
+  previewUrl: Joi.string()
+    .pattern(/^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/modelos\/[\w./-]+\.png$/i)
+    .allow("")
+    .messages({ "string.pattern.base": "La captura del modelo no es válida" }),
   // Lo calcula el frontend a partir del archivo
   polygons: Joi.number().integer().min(1).max(100000000).required().messages({
     "any.required": "La cantidad de polígonos es obligatoria",
@@ -43,11 +47,11 @@ export const assetSchema = Joi.object({
 });
 
 export const uploadSchema = Joi.object({
-  fileName: Joi.string().max(200).pattern(/\.(fbx|glb)$/i).required().messages({
+  fileName: Joi.string().max(200).pattern(/\.(fbx|glb|png)$/i).required().messages({
     "string.empty": "El nombre del archivo es obligatorio",
     "any.required": "El nombre del archivo es obligatorio",
     "string.max": "El nombre del archivo es demasiado largo",
-    "string.pattern.base": "El archivo tiene que ser .fbx o .glb",
+    "string.pattern.base": "El archivo tiene que ser .fbx, .glb o .png",
   }),
   size: Joi.number().integer().min(1).max(MAX_MODEL_SIZE).required().messages({
     "any.required": "El tamaño del archivo es obligatorio",

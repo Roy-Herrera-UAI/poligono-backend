@@ -14,7 +14,7 @@ export const getAllAssets = async (req: Request, res: Response) => {
   res.json(assets);
 };
 
-// Devuelve la URL a la que el navegador sube el archivo del modelo
+// Devuelve la URL a la que el navegador sube el modelo o su captura
 export const getUploadUrl = async (req: Request, res: Response) => {
   if (!isStorageReady()) {
     res.status(503).json({ error: "Falta configurar el almacenamiento de archivos" });
@@ -39,17 +39,19 @@ export const updateAsset = async (req: Request, res: Response) => {
     return;
   }
 
-  const oldModelUrl = asset.modelUrl;
+  const oldFiles = [asset.modelUrl, asset.previewUrl];
   asset.set(req.body);
   await asset.save();
 
-  // Si se reemplazó el archivo, el anterior ya no se usa
-  if (oldModelUrl && oldModelUrl !== asset.modelUrl) await deleteFile(oldModelUrl);
+  // Los archivos que se reemplazaron ya no se usan
+  for (const url of oldFiles) {
+    if (url && url !== asset.modelUrl && url !== asset.previewUrl) await deleteFile(url);
+  }
 
   res.json(asset);
 };
 
-// Baja física: lo borra de la base de datos junto con su archivo
+// Baja física: lo borra de la base de datos junto con sus archivos
 export const deleteAsset = async (req: Request, res: Response) => {
   const asset = await Asset.findByIdAndDelete(req.params.id);
 
@@ -59,6 +61,7 @@ export const deleteAsset = async (req: Request, res: Response) => {
   }
 
   if (asset.modelUrl) await deleteFile(asset.modelUrl);
+  if (asset.previewUrl) await deleteFile(asset.previewUrl);
 
   res.json({ message: "Modelo eliminado correctamente" });
 };
