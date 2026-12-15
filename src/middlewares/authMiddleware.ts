@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { JsonWebTokenError } from "jsonwebtoken";
 import { verifyToken } from "../config/jwt";
+import Asset from "../models/assetModel";
 import User, { Role } from "../models/userModel";
 
 declare global {
@@ -44,10 +45,26 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
   next();
 };
 
-// Va siempre después de authMiddleware
+// Los que siguen van siempre después de authMiddleware
 export const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
   if (req.user?.role !== "admin") {
     res.status(403).json({ error: "No tenés permiso para hacer esto" });
+    return;
+  }
+
+  next();
+};
+
+// Cada usuario maneja solo sus modelos, el admin maneja todos
+export const requireOwner = async (req: Request, res: Response, next: NextFunction) => {
+  const asset = await Asset.findById(req.params.id);
+  if (!asset) {
+    res.status(404).json({ error: "Modelo no encontrado" });
+    return;
+  }
+
+  if (req.user?.role !== "admin" && asset.owner?.toString() !== req.user?.id) {
+    res.status(403).json({ error: "Solo podés modificar tus propios modelos" });
     return;
   }
 

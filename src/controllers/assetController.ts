@@ -1,10 +1,16 @@
 import { Request, Response } from "express";
-import { createUploadUrl, deleteFile, isStorageReady } from "../config/storage";
+import { createUploadUrl, deleteFile, isFileOfUser, isStorageReady } from "../config/storage";
 import Asset from "../models/assetModel";
 
 // Pública: solo los modelos activos
 export const getActiveAssets = async (req: Request, res: Response) => {
   const assets = await Asset.find({ active: true }).sort({ createdAt: -1 });
+  res.json(assets);
+};
+
+// Los del usuario, incluso los dados de baja
+export const getMyAssets = async (req: Request, res: Response) => {
+  const assets = await Asset.find({ owner: req.user!.id }).sort({ createdAt: -1 });
   res.json(assets);
 };
 
@@ -21,12 +27,24 @@ export const getUploadUrl = async (req: Request, res: Response) => {
     return;
   }
 
-  res.json({ uploadUrl: await createUploadUrl(req.body.fileName) });
+  res.json({ uploadUrl: await createUploadUrl(req.body.fileName, req.user!.id) });
+};
+
+// Los archivos nuevos tienen que ser del usuario, los que ya estaban se pueden dejar
+const hasForeignFiles = (req: Request, currentFiles: (string | null | undefined)[] = []) => {
+  return [req.body.modelUrl, req.body.previewUrl].some(
+    (url) => url && !currentFiles.includes(url) && !isFileOfUser(url, req.user!.id)
+  );
 };
 
 export const createAsset = async (req: Request, res: Response) => {
+  if (hasForeignFiles(req)) {
+    res.status(400).json({ error: "El archivo del modelo no es válido" });
+    return;
+  }
+
   // El dueño sale de la sesión, nunca del body
-  const asset = await Asset.create({ ...req.body, owner: req.user?.id });
+  const asset = await Asset.create({ ...req.body, owner: req.user!.id });
   res.status(201).json(asset);
 };
 
@@ -40,6 +58,11 @@ export const updateAsset = async (req: Request, res: Response) => {
   }
 
   const oldFiles = [asset.modelUrl, asset.previewUrl];
+  if (hasForeignFiles(req, oldFiles)) {
+    res.status(400).json({ error: "El archivo del modelo no es válido" });
+    return;
+  }
+
   asset.set(req.body);
   await asset.save();
 

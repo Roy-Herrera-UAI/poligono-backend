@@ -10,9 +10,9 @@ export const isStorageReady = () => {
 
 // El navegador sube el archivo directo a esta URL, porque Vercel no acepta
 // pedidos de más de 4,5 MB. Sirve para un solo archivo y vence a la hora
-export const createUploadUrl = async (fileName: string) => {
+export const createUploadUrl = async (fileName: string, userId: string) => {
   const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "-");
-  const pathname = `modelos/${randomUUID()}/${safeName}`;
+  const pathname = `modelos/${userId}/${randomUUID()}/${safeName}`;
   const limits = {
     maximumSizeInBytes: MAX_MODEL_SIZE,
     validUntil: Date.now() + 60 * 60 * 1000,
@@ -27,6 +27,12 @@ export const createUploadUrl = async (fileName: string) => {
   });
 
   return presignedUrl;
+};
+
+// Cada usuario tiene su carpeta. Sin este control alguien podría guardar la URL
+// de un archivo ajeno y borrarlo al eliminar su propio modelo
+export const isFileOfUser = (url: string, userId: string) => {
+  return new URL(url).pathname.startsWith(`/modelos/${userId}/`);
 };
 
 // Si falla solo queda un archivo sin usar, por eso no se corta el pedido

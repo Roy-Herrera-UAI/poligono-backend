@@ -12,13 +12,14 @@ Hecha con Node, Express, TypeScript, MongoDB (Mongoose), Joi y JWT.
 | POST | `/api/auth/login` | Público | Inicia sesión y devuelve el token |
 | GET | `/api/assets` | Público | Lista los modelos activos |
 | GET | `/api/assets/all` | Admin | Lista todos los modelos |
-| POST | `/api/assets/upload-url` | Admin | Devuelve la URL para subir el modelo o su captura |
-| POST | `/api/assets` | Admin | Crea un modelo |
-| PUT | `/api/assets/:id` | Admin | Modifica un modelo |
-| PATCH | `/api/assets/:id/status` | Admin | Baja lógica o reactivación |
-| DELETE | `/api/assets/:id` | Admin | Baja física |
+| GET | `/api/assets/mine` | Usuario | Lista los modelos propios |
+| POST | `/api/assets/upload-url` | Usuario | Devuelve la URL para subir el modelo o su captura |
+| POST | `/api/assets` | Usuario | Crea un modelo |
+| PUT | `/api/assets/:id` | Dueño o admin | Modifica un modelo |
+| PATCH | `/api/assets/:id/status` | Dueño o admin | Baja lógica o reactivación |
+| DELETE | `/api/assets/:id` | Dueño o admin | Baja física |
 
-Las rutas de admin necesitan el header `Authorization: Bearer <token>` de un usuario con rol `admin`.
+Menos las públicas, todas las rutas necesitan el header `Authorization: Bearer <token>`.
 
 ## Archivos de los modelos
 
@@ -28,10 +29,8 @@ El navegador sube el archivo directo al store y calcula los polígonos (en triá
 
 ## Roles
 
-Los usuarios se registran con rol `user`. Para convertir a uno en admin:
+Los usuarios se registran con rol `user` y manejan solo los modelos que subieron (los que los tienen como `owner`). El `admin` maneja todos. Para convertir a uno en admin:
 
 ```
 npm run make-admin -- <usuario>
 ```
-
-Cada modelo guarda en `owner` el usuario que lo creó. Por ahora solo queda registrado, no cambia los permisos.
