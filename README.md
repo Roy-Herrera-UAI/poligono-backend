@@ -2,7 +2,7 @@
 
 API REST del catálogo de modelos 3D. Trabajo final de Metodologías y Desarrollo Web.
 
-Hecha con Node, Express, TypeScript, MongoDB (Mongoose), Joi y JWT.
+Hecha con Node, Express, TypeScript, MongoDB (Mongoose), Joi y JWT. Para el almacenamiento de archivos 3D se utilizó Vercel Blob.
 
 ## Rutas
 
@@ -21,12 +21,6 @@ Hecha con Node, Express, TypeScript, MongoDB (Mongoose), Joi y JWT.
 
 Menos las públicas, todas las rutas necesitan el header `Authorization: Bearer <token>`.
 
-## Archivos de los modelos
-
-Los `.fbx` y `.glb` (hasta 100 MB) se guardan en Vercel Blob. Para configurarlo, en el proyecto del backend en Vercel: Storage, crear un Blob store **público** y conectarlo. Las credenciales se cargan solas. Para probarlo en local hay que agregar `BLOB_READ_WRITE_TOKEN` al `.env`.
-
-El navegador sube el archivo directo al store y calcula los polígonos (en triángulos) leyendo el modelo. La imagen es opcional: si no hay, se usa una captura del modelo que también genera el navegador.
-
 ## Roles
 
 Los usuarios se registran con rol `user` y manejan solo los modelos que subieron (los que los tienen como `owner`). El `admin` maneja todos. Para convertir a uno en admin:
@@ -34,3 +28,20 @@ Los usuarios se registran con rol `user` y manejan solo los modelos que subieron
 ```
 npm run make-admin -- <usuario>
 ```
+
+## Requisitos del trabajo final
+
+| Pedido en la guía | Estado | Cómo se resolvió |
+|---|---|---|
+| Repositorio en GitHub, segmentado en commits | ✅ | Este repositorio. El del frontend es [poligono-frontend](https://github.com/Roy-Herrera-UAI/poligono-frontend) |
+| Backend hosteado en la nube, con su propia URL | ✅ | Vercel: https://poligono-backend.vercel.app |
+| Comunicación con el frontend por HTTP | ✅ | API REST en JSON, con CORS para el dominio del frontend (`src/index.ts`) |
+| Base de datos en la nube | ✅ | MongoDB Atlas, con Mongoose (`src/config/db.ts`) |
+| Datos para la ruta pública | ✅ | `GET /api/assets` devuelve los modelos activos |
+| Login y registro de usuarios | ✅ | `/api/auth/login` y `/api/auth/register`, con contraseñas hasheadas con bcrypt |
+| Autenticación con JWT | ✅ | Token de 2 horas, se controla en `src/middlewares/authMiddleware.ts` |
+| CRUD: crear, leer y actualizar | ✅ | `POST`, `GET` y `PUT` en `/api/assets` |
+| CRUD: baja lógica | ✅ | `PATCH /api/assets/:id/status` cambia el campo `active` |
+| CRUD: baja física | ✅ | `DELETE /api/assets/:id` borra el modelo y sus archivos |
+| El CRUD afecta los datos públicos | ✅ | Las dos partes usan la misma colección |
+| Validaciones | ✅ | Joi en todos los pedidos con datos (`src/validations`) |
